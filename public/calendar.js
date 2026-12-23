@@ -226,11 +226,5 @@ export function attachCalendar(form, all = false) {
   else {
     form.addEventListener('focusin', e => { if (!e.target.closest('.operation-date')) hide() })
     form.addEventListener('pointerdown', e => { if (!e.target.closest('.operation-date')) hide() })
-    form.addEventListener('keydown', e => {
-      if (e.key !== 'Escape' || calendar.hidden) return
-      e.preventDefault()
-      hide()
-      form.querySelector('[data-open]').focus()
-    })
   }
 }

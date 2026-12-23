@@ -108,6 +108,23 @@ document.addEventListener('click', event => {
   act(target.dataset.action, target.dataset.key).catch(error => notify(error.message))
 })
 
+// Браузеры без closedby отправляют клики по фону самому dialog.
+if (!('closedBy' in modal)) {
+  const outside = event => {
+    if (event.target !== modal) return false
+    const { left, top, right, bottom } = modal.getBoundingClientRect()
+    return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom
+  }
+  let startedOutside = false
+  modal.addEventListener('pointerdown', event => {
+    startedOutside = outside(event)
+  })
+  modal.addEventListener('click', event => {
+    if (startedOutside && outside(event)) modal.close()
+    startedOutside = false
+  })
+}
+
 modal.addEventListener('input', event => {
   event.target.form.querySelector('[role="alert"]').textContent = ''
 })
