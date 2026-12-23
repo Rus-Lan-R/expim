@@ -47,6 +47,8 @@ test('Продажа задним числом не должна лишить т
     type: 'sale', date: '2026-12-04', market: 'WB', productId: 1, quantity: 2,
     price: 99999, commission: 10000, logistics: 2000, ads: 0,
   }
+  assert.throws(() => ledger.add({ ...sale, productId: 999 }), { status: 400 })
+  assert.throws(() => ledger.add({ ...sale, market: 'Other' }), { status: 400 })
   assert.throws(() => ledger.add(sale), { status: 409 })
   assert.deepEqual(ledger.report(start, end), before)
   ledger.add({ ...sale, quantity: 1 })

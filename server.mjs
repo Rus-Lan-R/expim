@@ -33,7 +33,7 @@ function amount(value) {
 
 function operation(data) {
   requireInput(data && ['sale', 'receipt'].includes(data.type), 'Выберите тип операции')
-  requireInput([1, 2].includes(data.productId), 'Выберите товар')
+  requireInput(Number.isSafeInteger(data.productId), 'Выберите товар')
   requireInput(Number.isInteger(data.quantity) && data.quantity > 0 && data.quantity <= 10000,
     'Количество должно быть от 1 до 10 000 шт.')
   const row = {
@@ -41,7 +41,7 @@ function operation(data) {
     quantity: data.quantity, price: amount(data.price),
   }
   if (data.type === 'sale') {
-    requireInput(['Ozon', 'WB'].includes(data.market), 'Выберите площадку')
+    requireInput(typeof data.market === 'string', 'Выберите площадку')
     row.market = data.market
     row.commission = amount(data.commission)
     row.logistics = amount(data.logistics)

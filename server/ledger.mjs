@@ -86,10 +86,16 @@ export function openLedger(path) {
 
   function add({ type, productId, date, quantity, price, market, commission = 0, logistics = 0, ads = 0 }) {
     update(() => {
+      if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(productId)) {
+        throw Object.assign(new Error('Товар не найден'), { status: 400 })
+      }
       if (type === 'receipt') {
         db.prepare('INSERT INTO receipts (date, product_id, quantity, price) VALUES (?, ?, ?, ?)')
           .run(date, productId, quantity, price)
         return
+      }
+      if (!db.prepare('SELECT 1 FROM listings WHERE product_id = ? AND market = ?').get(productId, market)) {
+        throw Object.assign(new Error('Товар не привязан к этой площадке'), { status: 400 })
       }
       const sale = db.prepare('INSERT INTO sales (date, product_id, quantity, price, market) VALUES (?, ?, ?, ?, ?)')
         .run(date, productId, quantity, price, market)
