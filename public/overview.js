@@ -53,7 +53,10 @@ function expenses(sales) {
     offset += share * 100
     return { field, label, value, share, start }
   })
-  const biggest = breakdown(sales, 'market').sort((a, b) => b.expenses - a.expenses)[0]
+  const [biggest, next] = breakdown(sales, 'market').sort((a, b) => b.expenses - a.expenses)
+  const tied = biggest.expenses === next?.expenses
+  const label = tied ? 'Расходы площадок равны' :
+    (next ? 'Больше всего расходов у ' : 'Расходы на ') + marketName(biggest.key)
   return `<div class="costs">
     <button class="donut" data-action="expenses" aria-label="Расходы по операциям">
       <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -67,8 +70,8 @@ function expenses(sales) {
       <i class="dot ${p.field}"></i>${p.label}<b>${money(p.value)}</b><span>${pct(p.share)}</span>
     </button>`).join('')}</div>
   </div>
-  <button class="biggest" data-action="market" data-key="${biggest.key}">
-    Больше всего расходов у ${marketName(biggest.key)}<b>${money(biggest.expenses)}</b>${icon('next')}
+  <button class="biggest" data-action="${tied ? 'expenses' : 'marketExpenses'}" data-key="${biggest.key}">
+    ${label}<b>${tied ? 'по ' : ''}${money(biggest.expenses)}</b>${icon('next')}
   </button>`
 }
 

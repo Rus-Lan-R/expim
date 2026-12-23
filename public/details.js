@@ -14,7 +14,7 @@ export function inventory(data, to) {
     <div class="section-head"><h2>На ${date(to)}</h2><b>${total(data.stock, 'quantity')} шт. · ${money(total(data.stock, 'cost'))}</b></div>
     ${data.stock.map(item => `<div class="stock-row">
       ${line(product(data, item.productId), item.quantity + ' шт. · ' + money(item.cost), 'sum')}
-      ${item.lots.length ? lotLines(item.lots) : '<p>Все партии пусты</p>'}
+      ${item.lots.length ? lotLines(item.lots) : '<p>Нет остатка на выбранную дату</p>'}
     </div>`).join('')}
   </section>`
 }
@@ -66,18 +66,19 @@ export function details(data, action, key) {
     return ['Поступление №' + key, `<p>${product(data, r.productId)} · ${date(r.date)}</p>` +
       line(units(r), money(r.quantity * r.price), 'sum')]
   }
-  const filtered = ['market', 'productId', 'day'].includes(action)
-  const field = action === 'day' ? 'date' : action
+  const field = { day: 'date', marketExpenses: 'market', market: 'market', productId: 'productId' }[action]
+  const filtered = Boolean(field)
   const rows = filtered ? data.sales.filter(row => String(row[field]) === key) : data.sales
   const s = summary(rows)
   const captions = {
     profit: 'Прибыль', expenses: 'Расходы', revenue: 'Выручка',
-    market: marketName(key), fee: fees[key],
+    market: marketName(key), fee: fees[key], marketExpenses: 'Расходы на ' + marketName(key),
   }
   if (action === 'productId') captions.productId = product(data, Number(key))
   if (action === 'day') captions.day = date(key)
+  const expenseView = action === 'expenses' || action === 'marketExpenses'
   const value = sale => {
-    if (action === 'expenses') return summary([sale]).expenses
+    if (expenseView) return summary([sale]).expenses
     if (action === 'fee') return sale[key]
     return action === 'revenue' ? sale.revenue : sale.profit
   }
@@ -88,7 +89,8 @@ export function details(data, action, key) {
     Object.entries(fees).map(([k, label]) => line(label, money(total(rows, k)), 'sub')).join('') +
     line('Прибыль', money(s.profit), 'sum ' + color(s.profit)) +
     line('Маржинальность', pct(s.margin))
-  return [captions[action], totals + `<h3>${filtered ? 'Прибыль' : captions[action]} по продажам</h3>
+  const column = expenseView ? 'Расходы' : filtered ? 'Прибыль' : captions[action]
+  return [captions[action], totals + `<h3>${column} по продажам</h3>
     ${rows.map(sale => `<button class="sale-link" data-action="sale" data-key="${sale.id}">
       ${marketBadge(sale.market)}<span>${product(data, sale.productId)}<small>№${sale.id} от ${date(sale.date)}</small></span>
       <b>${money(value(sale))}</b>${icon('next')}
