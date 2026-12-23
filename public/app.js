@@ -45,6 +45,8 @@ function render() {
   document.querySelector('#range').textContent = periodLabel(from, to)
   report.innerHTML = page === 'overview' ? overview(data, to, group)
     : page === 'operations' ? operations(data, type) : inventory(data, to)
+  const chart = report.querySelector('.chart-scroll')
+  if (chart) chart.scrollLeft = chart.scrollWidth
 }
 
 async function load(filter) {
@@ -104,11 +106,14 @@ document.addEventListener('click', event => {
   act(target.dataset.action, target.dataset.key).catch(error => notify(error.message))
 })
 
+modal.addEventListener('input', event => {
+  event.target.form.querySelector('[role="alert"]').textContent = ''
+})
+
 modal.addEventListener('change', event => {
   if (event.target.name !== 'type') return
   const fields = modal.querySelector('fieldset')
   fields.hidden = fields.disabled = event.target.value === 'receipt'
-  modal.querySelector('[role="alert"]').textContent = ''
 })
 
 modal.addEventListener('submit', async event => {

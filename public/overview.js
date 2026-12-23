@@ -1,8 +1,8 @@
 import { breakdown, fees, summary, total } from './metrics.js'
-import { icon, money, pct, color, date, shortDay, product, marketName, empty } from './format.js'
+import { icon, money, shortMoney, pct, color, date, shortDay, product, marketName, empty } from './format.js'
 
 function metric(key, symbol, label, value, caption) {
-  return `<button class="panel metric ${key}" data-action="${key}">
+  return `<button class="panel metric ${key} ${value < 0 ? 'deficit' : ''}" data-action="${key}">
     <span class="metric-name">${icon(symbol)}${label}${icon('arrow')}</span>
     <strong>${money(value)}</strong>
     <span class="caption">${caption}</span>
@@ -31,12 +31,13 @@ function chart(sales) {
     const height = Math.abs(value) / span * 100
     return `<span class="bar ${field} ${value < 0 ? 'negative' : ''}"
       style="bottom:${value < 0 ? zero - height : zero}%;height:${height}%">
-      <b>${money(value)}</b></span>`
+      <b title="${money(value)}">${shortMoney(value)}</b></span>`
   }
-  return `<div class="chart-scroll"><div class="chart" style="--days:${days.length};--zero:${zero}%">
+  const multipleYears = days[0].key.slice(0, 4) !== days.at(-1).key.slice(0, 4)
+  return `<div class="chart-scroll ${min < 0 ? 'with-loss' : ''}"><div class="chart" style="--days:${days.length};--zero:${zero}%">
     ${days.map(d => `<button class="day" data-action="day" data-key="${d.key}" title="${date(d.key)}">
       ${bar(d.revenue, 'income')}${bar(d.profit, 'net')}
-      <span class="day-label">${shortDay(d.key)}</span>
+      <span class="day-label">${multipleYears ? date(d.key) : shortDay(d.key)}</span>
     </button>`).join('')}
   </div></div>`
 }
@@ -60,7 +61,7 @@ function expenses(sales) {
           stroke-dasharray="${Math.max(0, p.share * 100 - (p.share < 1 ? 0.65 : 0))} 100"
           stroke-dashoffset="-${p.start}"/>`).join('')}
       </svg>
-      <b>${money(s.expenses)}</b><span>Всего</span>
+      <b title="${money(s.expenses)}">${shortMoney(s.expenses)}</b><span>Всего</span>
     </button>
     <div class="fees">${parts.map(p => `<button data-action="fee" data-key="${p.field}">
       <i class="dot ${p.field}"></i>${p.label}<b>${money(p.value)}</b><span>${pct(p.share)}</span>

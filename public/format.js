@@ -17,10 +17,13 @@ const paths = {
 }
 
 export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
-const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 })
+const rubles = new Intl.NumberFormat('ru-RU')
+const fractional = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const compact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 })
 const percent = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 1 })
 
-export const money = value => rubles.format(value / 100) + ' ₽'
+export const money = value => (value % 100 ? fractional : rubles).format(value / 100) + ' ₽'
+export const shortMoney = value => money(value).length > 9 ? compact.format(value / 100) + ' ₽' : money(value)
 export const pct = value => value == null ? '—' : percent.format(value)
 export const date = day => day.split('-').reverse().join('.')
 export const shortDay = day => date(day).slice(0, 5)
