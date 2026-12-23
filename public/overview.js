@@ -34,7 +34,8 @@ function chart(sales) {
       <b title="${money(value)}">${shortMoney(value)}</b></span>`
   }
   const multipleYears = days[0].key.slice(0, 4) !== days.at(-1).key.slice(0, 4)
-  return `<div class="chart-scroll ${min < 0 ? 'with-loss' : ''}"><div class="chart" style="--days:${days.length};--zero:${zero}%">
+  const wide = days.some(d => shortMoney(d.revenue).length > 7 || shortMoney(d.profit).length > 7)
+  return `<div class="chart-scroll ${min < 0 ? 'with-loss' : ''}"><div class="chart ${wide ? 'wide-labels' : ''}" style="--days:${days.length};--zero:${zero}%">
     ${days.map(d => `<button class="day" data-action="day" data-key="${d.key}" title="${date(d.key)}">
       ${bar(d.revenue, 'income')}${bar(d.profit, 'net')}
       <span class="day-label">${multipleYears ? date(d.key) : shortDay(d.key)}</span>
