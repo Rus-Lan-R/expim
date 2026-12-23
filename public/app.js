@@ -1,6 +1,7 @@
 import { overview } from './overview.js'
 import { details, inventory, operations } from './details.js'
-import { newOperation, readOperation, periodForm, periodLabel } from './forms.js'
+import { newOperation, readOperation, periodLabel } from './forms.js'
+import { attachCalendar, periodForm, readPeriod } from './calendar.js'
 import { icon } from './format.js'
 
 const report = document.querySelector('#report')
@@ -72,12 +73,13 @@ async function act(action, key) {
   switch (action) {
     case 'close': return modal.close()
     case 'stock': location.hash = 'stock'; return
-    case 'period': return show('Период отчёта', periodForm(period?.from ?? data.minDate, to))
-    case 'all':
-      await load(null)
-      return modal.close()
-    case 'add': return show('Новая операция', newOperation(data, to,
-      section() === 'stock' || (section() === 'operations' && type === 'receipt') ? 'receipt' : 'sale'))
+    case 'period':
+      show('Период отчёта', periodForm(period?.from ?? data.minDate, to, data))
+      return attachCalendar(modal.querySelector('form'), !period)
+    case 'add':
+      show('Новая операция', newOperation(data, to,
+        section() === 'stock' || (section() === 'operations' && type === 'receipt') ? 'receipt' : 'sale'))
+      return attachCalendar(modal.querySelector('form'))
     case 'reset':
       return show('Сбросить демо?', `<form id="reset">
         <p>Все добавленные операции удалятся. Останутся три поступления и три продажи из задания.</p>
@@ -124,7 +126,7 @@ modal.addEventListener('submit', async event => {
   submit.disabled = true
   try {
     if (form.id === 'period') {
-      await load(Object.fromEntries(new FormData(form)))
+      await load(readPeriod(form))
       modal.close()
       return
     }

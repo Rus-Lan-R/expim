@@ -1,22 +1,10 @@
 import { fees } from './metrics.js'
 import { date } from './format.js'
-
-const dayInput = (label, name, value) => `<label>${label}
-  <input type="date" name="${name}" min="0001-01-01" max="9999-12-31" required value="${value}"></label>`
+import { dateField, readDay } from './calendar.js'
 
 function moneyInput(name, label, required = false) {
   return `<label>${label}, ₽<input name="${name}" type="text" inputmode="decimal" placeholder="0"
     pattern="[0-9]{1,7}([.,][0-9]{1,2})?" title="До 7 цифр и до 2 знаков после запятой" ${required ? 'required' : ''}></label>`
-}
-
-export function periodForm(from, to) {
-  return `<form id="period">
-    <div class="fields">${dayInput('С', 'from', from)}${dayInput('По', 'to', to)}</div>
-    <p>Обе даты входят в отчёт. Остатки считаются на конец последнего дня.</p>
-    <p role="alert"></p>
-    <div class="actions"><button class="btn" type="button" data-action="all">За всё время</button>
-      <button class="btn primary">Применить</button></div>
-  </form>`
 }
 
 export function newOperation(data, to, initialType) {
@@ -26,7 +14,11 @@ export function newOperation(data, to, initialType) {
       <label><input type="radio" name="type" value="receipt" ${initialType === 'receipt' ? 'checked' : ''}>Поступление</label>
     </div>
     <div class="fields">
-      ${dayInput('Дата', 'date', to)}
+      <div class="operation-date">
+        <label for="date">Дата</label>
+        ${dateField('date', to)}
+        <div class="calendar" id="calendar" hidden></div>
+      </div>
       <label>Товар<select name="productId">${data.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></label>
       <label>Количество, шт.<input name="quantity" type="number" inputmode="numeric" required value="1" min="1" max="10000"></label>
       ${moneyInput('price', 'Цена за единицу', true)}
@@ -49,6 +41,7 @@ function kopecks(text) {
 
 export function readOperation(form) {
   const row = Object.fromEntries(new FormData(form))
+  row.date = readDay(form.elements.date)
   row.quantity = Number(row.quantity)
   row.productId = Number(row.productId)
   row.price = kopecks(row.price)
