@@ -2,6 +2,7 @@ import { overview } from './overview.js'
 import { details, inventory, operations } from './details.js'
 import { newOperation, readOperation, periodLabel } from './forms.js'
 import { attachCalendar, periodForm, readPeriod } from './calendar.js'
+import { attachSelects } from './select.js'
 import { icon } from './format.js'
 
 const report = document.querySelector('#report')
@@ -79,6 +80,7 @@ async function act(action, key) {
     case 'add':
       show('Новая операция', newOperation(data, to,
         section() === 'stock' || (section() === 'operations' && type === 'receipt') ? 'receipt' : 'sale'))
+      attachSelects(modal.querySelector('form'))
       return attachCalendar(modal.querySelector('form'))
     case 'reset':
       return show('Сбросить демо?', `<form id="reset">

@@ -19,12 +19,23 @@ export function newOperation(data, to, initialType) {
         ${dateField('date', to)}
         <div class="calendar" id="calendar" hidden></div>
       </div>
-      <label>Товар<select name="productId">${data.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></label>
+      <div class="select-field">
+        <label for="productId" id="productId-label">Товар</label>
+        <select name="productId" id="productId">
+          ${data.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+        </select>
+      </div>
       <label>Количество, шт.<input name="quantity" type="number" inputmode="numeric" required value="1" min="1" max="10000"></label>
       ${moneyInput('price', 'Цена за единицу', true)}
     </div>
     <fieldset ${initialType === 'receipt' ? 'hidden disabled' : ''}>
-      <label>Площадка<select name="market"><option>Ozon</option><option value="WB">Wildberries</option></select></label>
+      <div class="select-field">
+        <label for="market" id="market-label">Площадка</label>
+        <select name="market" id="market">
+          <option value="Ozon">Ozon</option>
+          <option value="WB">Wildberries</option>
+        </select>
+      </div>
       <h3>Расходы на всю продажу</h3>
       <div class="fields three">${Object.entries(fees).map(([key, label]) => moneyInput(key, label)).join('')}</div>
     </fieldset>
