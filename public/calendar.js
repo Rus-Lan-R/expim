@@ -224,7 +224,11 @@ export function attachCalendar(form, all = false) {
 
   if (range) draw()
   else {
-    form.addEventListener('focusin', e => { if (!e.target.closest('.operation-date')) hide() })
-    form.addEventListener('pointerdown', e => { if (!e.target.closest('.operation-date')) hide() })
+    // Закрытие меняет высоту формы. При pointerdown кнопка успевает уехать из-под курсора.
+    const dismiss = event => {
+      if (!event.target.closest('.operation-date')) hide()
+    }
+    form.addEventListener('click', dismiss, true)
+    form.addEventListener('keyup', event => { if (event.key === 'Tab') dismiss(event) })
   }
 }
