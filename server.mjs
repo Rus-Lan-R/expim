@@ -3,9 +3,12 @@ import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openLedger } from './server/ledger.mjs'
+import { createSessions } from './server/sessions.mjs'
 
 const port = Number(process.env.PORT || 4178)
-const ledger = openLedger(process.env.DB_PATH || fileURLToPath(new URL('./expim.sqlite', import.meta.url)))
+const host = process.env.HOST || '127.0.0.1'
+const sessions = process.env.DEMO_SESSIONS === '1' ? createSessions(process.env.DB_DIR) : null
+const ledger = sessions ? null : openLedger(process.env.DB_PATH || fileURLToPath(new URL('./expim.sqlite', import.meta.url)))
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -65,31 +68,39 @@ async function body(req) {
 }
 
 createServer(async (req, res) => {
+  function run(action, ...args) {
+    return sessions ? sessions.run(req, res, action, ...args) : ledger[action](...args)
+  }
+
   function json(status, value) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
     res.end(JSON.stringify(value))
   }
 
   res.setHeader('Cache-Control', 'no-store')
+  if (sessions) res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
   try {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost')
+    if (req.method === 'GET' && pathname === '/healthz') {
+      return json(200, { status: 'ok', revision: process.env.REVISION || 'local' })
+    }
     if (req.method === 'GET' && pathname === '/api/report') {
       const from = date(searchParams.get('from') ?? '0001-01-01')
       const to = date(searchParams.get('to') ?? '9999-12-31')
       requireInput(from <= to, 'Дата начала позже даты окончания')
-      return json(200, ledger.report(from, to))
+      return json(200, run('report', from, to))
     }
 
     if (req.method === 'POST') {
       requireInput(req.headers['content-type']?.split(';')[0] === 'application/json', 'Ожидается JSON')
       if (pathname === '/api/operations') {
-        ledger.add(operation(await body(req)))
+        run('add', operation(await body(req)))
         return json(201, { ok: true })
       }
       if (pathname === '/api/reset') {
-        ledger.reset()
+        run('reset')
         return json(200, { ok: true })
       }
     }
@@ -108,4 +119,4 @@ createServer(async (req, res) => {
     console.error(err)
     json(500, { error: 'Ошибка сервера. Проверьте журнал запуска.' })
   }
-}).listen(port, '127.0.0.1', () => console.log('EXPIM → http://127.0.0.1:' + port))
+}).listen(port, host, () => console.log(`EXPIM → http://${host}:${port}`))

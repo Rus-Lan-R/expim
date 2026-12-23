@@ -2,3 +2,7 @@
 node_modules/
 *.sqlite
 *.sqlite-*
+.session-key
+deploy/secrets/
+deploy/data/
+deploy/releases/
