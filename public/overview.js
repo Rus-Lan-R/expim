@@ -4,7 +4,7 @@ import { icon, money, shortMoney, pct, color, date, shortDay, product, marketNam
 function metric(key, symbol, label, value, caption) {
   return `<button class="panel metric ${key} ${value < 0 ? 'deficit' : ''}" data-action="${key}">
     <span class="metric-name">${icon(symbol)}${label}${icon('arrow')}</span>
-    <strong>${money(value)}</strong>
+    <strong class="${money(value).length > 10 ? 'long' : ''}">${money(value)}</strong>
     <span class="caption">${caption}</span>
   </button>`
 }
@@ -64,7 +64,7 @@ function expenses(sales) {
           stroke-dasharray="${Math.max(0, p.share * 100 - (p.share < 1 ? 0.65 : 0))} 100"
           stroke-dashoffset="-${p.start}"/>`).join('')}
       </svg>
-      <b title="${money(s.expenses)}">${shortMoney(s.expenses)}</b><span>Всего</span>
+      <b class="${money(s.expenses).length > 8 ? 'long' : ''}" title="${money(s.expenses)}">${shortMoney(s.expenses)}</b><span>Всего</span>
     </button>
     <div class="fees">${parts.map(p => `<button data-action="fee" data-key="${p.field}">
       <i class="dot ${p.field}"></i>${p.label}<b>${money(p.value)}</b><span>${pct(p.share)}</span>

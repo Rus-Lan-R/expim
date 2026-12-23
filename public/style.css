@@ -67,11 +67,12 @@ main { padding-bottom: 48px }
 .panel { background: white; border: 1px solid var(--stroke); border-radius: 16px; box-shadow: 0 2px 4px #143a4304; overflow: hidden; min-width: 0 }
 .metrics, .charts { display: grid; gap: var(--gap); margin-bottom: var(--gap) }
 .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)) }
-.metric { padding: 20px var(--pad); text-align: left }
+.metric { padding: 20px var(--pad); text-align: left; container-type: inline-size }
 .metric:hover { box-shadow: 0 3px 14px #163c4510; border-color: #a7bfbd }
 .metric-name { font-weight: 520; color: #495e65 }
 .metric-name svg:last-child { width: 16px; margin-left: auto; color: #83979b }
-.metric strong { display: block; font-size: clamp(26px, 2.5vw, 34px); line-height: 1.18; letter-spacing: -.045em; margin: 13px 0 7px; overflow-wrap: anywhere }
+.metric strong { display: block; font-size: clamp(18px, 16cqw, 34px); line-height: 1.18; letter-spacing: -.045em; margin: 13px 0 7px; overflow-wrap: anywhere }
+.metric strong.long { font-size: clamp(16px, 11cqw, 28px) }
 .caption { font-size: 13px; color: var(--muted) }
 .profit { isolation: isolate; position: relative; background: linear-gradient(115deg,#006e61,#008672); color: white; border-color: transparent }
 .profit::before { content: ""; position: absolute; z-index: -1; inset: 0; background: repeating-radial-gradient(ellipse 110px 145px at 115% 128%, transparent 0 8px,#afffee38 8.5px 9.2px,transparent 10px 11px); mask-image: linear-gradient(100deg, transparent 36%, black) }
@@ -107,10 +108,11 @@ main { padding-bottom: 48px }
 .logistics { --series: #699cf7 }
 .ads { --series: #f4b54e }
 .costs { padding: 4px var(--pad) 22px; display: flex; align-items: center; gap: 6%; flex: 1 }
-.donut { width: 36%; max-width: 166px; aspect-ratio: 1; flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50% }
+.donut { width: 36%; max-width: 166px; aspect-ratio: 1; flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; container-type: inline-size }
 .donut svg { width: 100%; height: 100%; position: absolute; inset: 0; transform: rotate(-90deg); stroke-linecap: butt; stroke-width: 14 }
 .donut circle { stroke: var(--series) }
-.donut b { letter-spacing: -.03em; font-size: clamp(16px, 1.65vw, 23px); line-height: 1.2 }
+.donut b { letter-spacing: -.03em; font-size: clamp(12px, 14cqw, 23px); line-height: 1.2 }
+.donut b.long { font-size: clamp(11px, 11cqw, 18px) }
 .donut span, .fees span { font-size: 12px; color: var(--muted) }
 .fees { flex: 1; display: grid; gap: 4px }
 .fees button { display: grid; align-items: center; grid-template-columns: auto 1fr auto 45px; gap: 8px; text-align: left; padding: 9px 0; font-size: 14px }
@@ -211,7 +213,7 @@ input:not([type=radio]), select { display: block; width: 100%; min-width: 0; pad
   .metric { padding: 14px 12px }
   .metric-name { font-size: 13px; gap: 5px }
   .metric-name svg { width: 16px }
-  .metric strong { font-size: 24px; margin: 10px 0 5px }
+  .metric strong { font-size: min(16cqw,24px); margin: 10px 0 5px }
   .caption { display: block; font-size: 11.5px }
   .caption b { white-space: nowrap }
   h2 { font-size: 18px }
@@ -222,7 +224,6 @@ input:not([type=radio]), select { display: block; width: 100%; min-width: 0; pad
   .costs { gap: 4% }
   .donut { width: 34% }
   .fees button { font-size: 12px; grid-template-columns: auto 1fr auto 41px; gap: 5px }
-  .donut b { font-size: 15px }
   .biggest { font-size: 12px; gap: 5px }
   .segments { width: 100% }
   .segments button { flex: auto; padding: 8px 5px }
@@ -237,6 +238,9 @@ input:not([type=radio]), select { display: block; width: 100%; min-width: 0; pad
   .fees span { display: none }
   .metric-name svg:last-child { display: none }
   .caption { font-size: 11px }
+  .costs { flex-direction: column; gap: 12px }
+  .donut { width: 120px }
+  .fees { width: 100% }
   .fields { grid-template-columns: 1fr }
   tr { grid-template-columns: 1fr 1fr }
 }
